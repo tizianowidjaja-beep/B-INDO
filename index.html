@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 Perpustakaan Pintar - Misi Nilai 100!</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Nunito',sans-serif; background:#f0f4ff; min-height:100vh; color:#2d3436; }
+  h1,h2,h3 { font-family:'Fredoka',sans-serif; }
+
+  /* ============ DASHBOARD MINI (STICKY) ============ */
+  #dashbar {
+    position:fixed; top:0; left:0; right:0; z-index:200;
+    background:rgba(255,255,255,.95); backdrop-filter:blur(8px);
+    box-shadow:0 2px 15px rgba(0,0,0,.1);
+    display:none; align-items:center; justify-content:center;
+    gap:8px; padding:8px 12px; flex-wrap:wrap;
+  }
+  .dashItem {
+    display:flex; align-items:center; gap:6px;
+    padding:6px 14px; border-radius:25px; cursor:pointer;
+    font-weight:700; font-size:.85rem; transition:.25s;
+    border:2px solid transparent; white-space:nowrap;
+  }
+  .dashItem:hover { transform:translateY(-2px); }
+  .dashItem.active { box-shadow:0 3px 10px rgba(0,0,0,.2); transform:scale(1.05); }
+  .d1{background:#ffe3e3;color:#c0392b} .d2{background:#d4f7f4;color:#0e8577}
+  .d3{background:#ece7ff;color:#5b4bc4} .d4{background:#ffe0ef;color:#c2185b}
+  .d5{background:#fff3cd;color:#9a6b00} .dHome{background:#2d3436;color:#fff}
+  .dashStar { font-size:.9rem; margin-left:2px; }
+
+  /* ============ LANDING PAGE ============ */
+  #landing {
+    min-height:100vh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center;
+    background:linear-gradient(135deg,#667eea 0%,#764ba2 50%,#f093fb 100%);
+    padding:30px 20px; position:relative; overflow:hidden;
+  }
+  .floatEmoji { position:absolute; font-size:2.5rem; opacity:.25; animation:floaty 6s ease-in-out infinite; }
+  @keyframes floaty { 0%,100%{transform:translateY(0) rotate(-5deg)} 50%{transform:translateY(-25px) rotate(5deg)} }
+  #landing h1 { font-size:clamp(2rem,6vw,3.5rem); color:#fff; text-shadow:3px 4px 0 rgba(0,0,0,.2); animation:bounceIn 1s; }
+  @keyframes bounceIn { 0%{transform:scale(0)} 70%{transform:scale(1.1)} 100%{transform:scale(1)} }
+  #landing .sub { color:rgba(255,255,255,.95); font-size:1.2rem; margin:15px 0 8px; font-weight:600; }
+  #landing .mission { background:rgba(255,255,255,.18); border:2px dashed rgba(255,255,255,.6); color:#fff; padding:12px 25px; border-radius:20px; font-weight:800; margin:15px 0 30px; animation:pulseGlow 2s infinite; }
+  @keyframes pulseGlow { 0%,100%{box-shadow:0 0 0 0 rgba(255,230,109,.5)} 50%{box-shadow:0 0 25px 5px rgba(255,230,109,.4)} }
+  .btnStart {
+    background:linear-gradient(135deg,#ffd700,#ff9f43); color:#5a3000;
+    border:none; padding:18px 55px; font-size:1.4rem; font-weight:800;
+    border-radius:50px; cursor:pointer; font-family:'Fredoka',sans-serif;
+    box-shadow:0 8px 0 #c87f0a, 0 12px 30px rgba(0,0,0,.3); transition:.15s;
+  }
+  .btnStart:active { transform:translateY(6px); box-shadow:0 2px 0 #c87f0a; }
+  .landingBooks { display:flex; gap:15px; margin-top:40px; flex-wrap:wrap; justify-content:center; }
+  .miniBook { font-size:2.5rem; background:rgba(255,255,255,.15); border-radius:15px; padding:12px 18px; animation:floaty 4s ease-in-out infinite; }
+  .miniBook:nth-child(2){animation-delay:.5s} .miniBook:nth-child(3){animation-delay:1s}
+  .miniBook:nth-child(4){animation-delay:1.5s} .miniBook:nth-child(5){animation-delay:2s}
+
+  /* ============ PERPUSTAKAAN ============ */
+  .view { display:none; padding:80px 20px 40px; max-width:1100px; margin:0 auto; }
+  .view.active { display:block; animation:fadeUp .4s; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  .shelfTitle { text-align:center; font-size:1.8rem; color:#5b3a9e; margin-bottom:5px; }
+  .shelfSub { text-align:center; color:#888; margin-bottom:25px; }
+  .shelfRow { display:flex; flex-wrap:wrap; gap:25px; justify-content:center;
+    background:linear-gradient(#8d5a2b,#6b4220); border-radius:18px;
+    padding:40px 25px 20px; box-shadow:0 12px 0 #4a2d14,0 18px 35px rgba(0,0,0,.35);
+    margin-bottom:45px; position:relative; }
+  .shelfRow::after { content:''; position:absolute; bottom:-15px; left:6%; right:6%; height:15px; background:#5a3517; border-radius:0 0 12px 12px; }
+  .book { width:165px; height:230px; border-radius:8px 16px 16px 8px; cursor:pointer;
+    position:relative; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; text-align:center; padding:14px; color:#fff;
+    transition:.3s; box-shadow:inset -9px 0 14px rgba(0,0,0,.25),5px 6px 18px rgba(0,0,0,.4); }
+  .book::before { content:''; position:absolute; left:9px; top:0; bottom:0; width:4px; background:rgba(255,255,255,.35); border-radius:4px; }
+  .book:hover { transform:translateY(-20px) rotate(-2deg) scale(1.06); }
+  .book .emoji { font-size:3.2rem; margin-bottom:10px; }
+  .book .judul { font-size:.95rem; font-weight:800; line-height:1.3; }
+  .book .starBadge { position:absolute; top:-14px; right:-14px; background:#ffd700; color:#333;
+    border-radius:50%; width:42px; height:42px; display:flex; align-items:center;
+    justify-content:center; font-size:1.4rem; box-shadow:0 3px 10px rgba(0,0,0,.3); }
+  .kb1{background:linear-gradient(160deg,#ff6b6b,#c0392b)} .kb2{background:linear-gradient(160deg,#4ecdc4,#0e8577)}
+  .kb3{background:linear-gradient(160deg,#a29bfe,#6c5ce7)} .kb4{background:linear-gradient(160deg,#fd79a8,#d63384)}
+  .kb5{background:linear-gradient(160deg,#ffeaa7,#fdcb6e);color:#6b4a00!important}
+
+  /* ============ MATERI (KARTU MENARIK) ============ */
+  .cardHero { border-radius:25px; padding:30px; color:#fff; text-align:center; margin-bottom:25px; box-shadow:0 10px 30px rgba(0,0,0,.2); }
+  .ch1{background:linear-gradient(135deg,#ff6b6b,#ee5253)} .ch2{background:linear-gradient(135deg,#4ecdc4,#22a6b3)}
+  .ch3{background:linear-gradient(135deg,#a29bfe,#6c5ce7)} .ch4{background:linear-gradient(135deg,#fd79a8,#e84393)}
+  .ch5{background:linear-gradient(135deg,#f9ca24,#f0932b)}
+  .cardHero h2 { font-size:1.9rem; text-shadow:2px 2px 0 rgba(0,0,0,.2); }
+  .cardHero p { opacity:.95; margin-top:6px; font-weight:600; }
+
+  .methodTabs { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:25px; }
+  .tabBtn { border:none; padding:13px 24px; border-radius:16px; font-size:1rem; cursor:pointer;
+    font-weight:800; background:#fff; color:#666; font-family:'Fredoka',sans-serif;
+    transition:.2s; box-shadow:0 3px 10px rgba(0,0,0,.1); }
+  .tabBtn.active { background:#6c5ce7; color:#fff; transform:scale(1.08); box-shadow:0 6px 18px rgba(108,92,231,.45); }
+
+  .materiGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; }
+  .mCard { background:#fff; border-radius:20px; padding:22px; box-shadow:0 5px 20px rgba(0,0,0,.08);
+    border-top:6px solid; transition:.25s; }
+  .mCard:hover { transform:translateY(-5px); box-shadow:0 12px 30px rgba(0,0,0,.14); }
+  .mCard.c-red{border-color:#ff6b6b} .mCard.c-teal{border-color:#4ecdc4}
+  .mCard.c-purple{border-color:#a29bfe} .mCard.c-pink{border-color:#fd79a8}
+  .mCard.c-yellow{border-color:#f9ca24} .mCard.c-blue{border-color:#74b9ff}
+  .mCard h3 { font-size:1.15rem; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .mCard ul { padding-left:22px; } .mCard li { margin:6px 0; line-height:1.6; font-size:.95rem; }
+  .mCard p { line-height:1.7; font-size:.95rem; }
+  .mCard b { color:#5b3a9e; }
+
+  .tipBox { background:#fff8e1; border:2px dashed #f9ca24; border-radius:16px; padding:16px; margin-top:14px; font-size:.92rem; line-height:1.6; }
+  .tipBox::before { content:'💡 '; }
+  .infoBox { background:#e3f7ff; border:2px dashed #74b9ff; border-radius:16px; padding:16px; margin-top:14px; font-size:.92rem; line-height:1.6; }
+  .infoBox::before { content:'📌 '; }
+
+  table.cantik { width:100%; border-collapse:separate; border-spacing:0; margin-top:12px; border-radius:14px; overflow:hidden; box-shadow:0 3px 12px rgba(0,0,0,.1); font-size:.9rem; }
+  table.cantik th { background:#6c5ce7; color:#fff; padding:12px 10px; }
+  table.cantik td { background:#fff; padding:11px 10px; border-bottom:1px solid #eee; vertical-align:top; line-height:1.5; }
+  table.cantik tr:nth-child(even) td { background:#f8f6ff; }
+
+  .kutipBox { border-radius:20px; padding:22px; color:#fff; margin-bottom:15px; text-align:center; box-shadow:0 6px 18px rgba(0,0,0,.15); }
+  .kutipBox .tokoh { font-weight:800; font-size:1.1rem; margin-bottom:8px; }
+  .kutipBox .kutip { font-style:italic; font-size:1.15rem; font-family:'Fredoka',sans-serif; }
+  .kutipBox .arti { font-size:.85rem; opacity:.9; margin-top:8px; }
+
+  /* ============ KARTU PINTAR ============ */
+  .flashArea { text-align:center; }
+  .flashcard { width:100%; max-width:500px; height:240px; margin:15px auto; perspective:1200px; cursor:pointer; }
+  .flashInner { width:100%; height:100%; position:relative; transition:transform .6s; transform-style:preserve-3d; }
+  .flashcard.flipped .flashInner { transform:rotateY(180deg); }
+  .flashFace { position:absolute; inset:0; backface-visibility:hidden; border-radius:22px;
+    display:flex; align-items:center; justify-content:center; padding:24px;
+    font-size:1.15rem; text-align:center; font-weight:800; box-shadow:0 8px 25px rgba(0,0,0,.2); }
+  .flashFront { background:linear-gradient(135deg,#667eea,#764ba2); color:#fff; }
+  .flashBack { background:linear-gradient(135deg,#f9ca24,#f0932b); color:#4a3000; transform:rotateY(180deg); }
+  .flashNav button { background:#4ecdc4; border:none; color:#fff; padding:11px 26px;
+    border-radius:25px; font-size:1rem; cursor:pointer; margin:0 6px; font-weight:800;
+    font-family:'Fredoka',sans-serif; box-shadow:0 4px 0 #0e8577; }
+  .flashNav button:active { transform:translateY(3px); box-shadow:none; }
+  #flashCount { font-weight:800; color:#6c5ce7; margin:10px 0; }
+
+  /* ============ KUIS INTERAKTIF (SATU SOAL) ============ */
+  .quizWrap { max-width:640px; margin:0 auto; }
+  .quizTop { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-weight:800; color:#5b3a9e; }
+  .qBar { background:#e4e0f5; border-radius:20px; height:16px; overflow:hidden; margin-bottom:20px; }
+  .qFill { background:linear-gradient(90deg,#4ecdc4,#6c5ce7,#fd79a8); height:100%; width:0%; transition:.5s; border-radius:20px; }
+  .qCard { background:#fff; border-radius:24px; padding:28px; box-shadow:0 10px 30px rgba(0,0,0,.12);
+    animation:qSlide .4s ease; }
+  @keyframes qSlide { from{opacity:0;transform:translateX(60px)} to{opacity:1;transform:translateX(0)} }
+  .qNum { display:inline-block; background:linear-gradient(135deg,#667eea,#764ba2); color:#fff;
+    padding:6px 18px; border-radius:25px; font-weight:800; font-size:.9rem; margin-bottom:14px; }
+  .qText { font-size:1.2rem; font-weight:800; line-height:1.5; margin-bottom:20px; color:#2d3436; }
+  .optBtn { display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+    background:#f8f6ff; border:3px solid #e4ddf7; border-radius:16px; padding:14px 18px;
+    margin:10px 0; font-size:1rem; cursor:pointer; transition:.2s; font-family:'Nunito',sans-serif;
+    font-weight:600; color:#444; }
+  .optLetter { min-width:36px; height:36px; border-radius:50%; background:#6c5ce7; color:#fff;
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.95rem; }
+  .optBtn:hover:not(:disabled) { border-color:#6c5ce7; transform:translateX(8px); background:#f0ebff; }
+  .optBtn.correct { background:#d9f7d9; border-color:#27ae60; animation:correctPop .4s; }
+  .optBtn.correct .optLetter { background:#27ae60; }
+  .optBtn.wrong { background:#ffd9d9; border-color:#e74c3c; animation:shake .4s; }
+  .optBtn.wrong .optLetter { background:#e74c3c; }
+  .optBtn:disabled { cursor:default; }
+  @keyframes correctPop { 0%{transform:scale(1)} 50%{transform:scale(1.04)} 100%{transform:scale(1)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  .qFeedback { text-align:center; font-weight:800; font-size:1.1rem; min-height:32px; margin-top:12px; }
+  .btnLanjut { display:none; margin:16px auto 0; background:linear-gradient(135deg,#6c5ce7,#a29bfe);
+    color:#fff; border:none; padding:14px 45px; border-radius:30px; font-size:1.1rem;
+    cursor:pointer; font-weight:800; font-family:'Fredoka',sans-serif;
+    box-shadow:0 5px 0 #4834b0; }
+  .btnLanjut:active { transform:translateY(4px); box-shadow:none; }
+
+  .startQuizBox { text-align:center; background:linear-gradient(135deg,#fff9e6,#fff3d6);
+    border-radius:24px; padding:35px; border:3px dashed #f9ca24; }
+  .startQuizBox .bigEmoji { font-size:4rem; margin-bottom:10px; }
+  .btnQuiz { background:linear-gradient(135deg,#ff6b6b,#ee5253); color:#fff; border:none;
+    padding:15px 45px; border-radius:30px; font-size:1.15rem; cursor:pointer;
+    font-weight:800; font-family:'Fredoka',sans-serif; box-shadow:0 5px 0 #b33725; margin-top:15px; }
+  .btnQuiz:active { transform:translateY(4px); box-shadow:none; }
+
+  .resultBox { text-align:center; padding:20px; }
+  .resultEmoji { font-size:5rem; animation:bounceY 1s infinite; }
+  @keyframes bounceY { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-15px)} }
+  .resultScore { font-size:3rem; font-weight:800; font-family:'Fredoka',sans-serif; color:#6c5ce7; margin:8px 0; }
+  .resultMsg { font-size:1.15rem; color:#555; font-weight:700; margin-bottom:20px; line-height:1.6; }
+
+  .btnBackHome { position:sticky; top:60px; z-index:50; background:#2d3436; color:#fff;
+    border:none; padding:10px 22px; border-radius:25px; font-weight:800; cursor:pointer;
+    font-family:'Fredoka',sans-serif; margin-bottom:20px; box-shadow:0 4px 12px rgba(0,0,0,.25); }
+
+  /* Confetti */
+  .confetti { position:fixed; top:-15px; font-size:1.6rem; z-index:999; pointer-events:none; animation:cfall linear forwards; }
+  @keyframes cfall { to{ transform:translateY(112vh) rotate(720deg); } }
+
+  footer { text-align:center; color:#999; padding:25px; font-weight:600; }
+
+  @media(max-width:600px){
+    .dashItem span.dLabel{display:none}
+    .dashItem{padding:6px 12px}
+    .book{width:135px;height:190px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ DASHBOARD MINI ============ -->
+<nav id="dashbar">
+  <div class="dashItem dHome" onclick="goView('landing')">🏠 <span class="dLabel">Beranda</span></div>
+  <div class="dashItem dHome" onclick="goView('library')" style="background:#5b3a9e">🏛️ <span class="dLabel">Rak Buku</span></div>
+  <div class="dashItem d1" onclick="openBook(0)">🐉 <span class="dLabel">1</span><span class="dashStar" id="ds1"></span></div>
+  <div class="dashItem d2" onclick="openBook(1)">✉️ <span class="dLabel">2</span><span class="dashStar" id="ds2"></span></div>
+  <div class="dashItem d3" onclick="openBook(2)">🎨 <span class="dLabel">3</span><span class="dashStar" id="ds3"></span></div>
+  <div class="dashItem d4" onclick="openBook(3)">📰 <span class="dLabel">4</span><span class="dashStar" id="ds4"></span></div>
+  <div class="dashItem d5" onclick="openBook(4)">🦸 <span class="dLabel">5</span><span class="dashStar" id="ds5"></span></div>
+</nav>
+
+<!-- ============ LANDING PAGE ============ -->
+<div id="landing">
+  <div class="floatEmoji" style="top:10%;left:8%">📚</div>
+  <div class="floatEmoji" style="top:20%;right:10%">✨</div>
+  <div class="floatEmoji" style="bottom:15%;left:12%">🌟</div>
+  <div class="floatEmoji" style="bottom:25%;right:8%">📖</div>
+  <h1>🏛️ Perpustakaan Pintar</h1>
+  <p class="sub">Belajar Bahasa Indonesia Jadi Seru!</p>
+  <div class="mission">🎯 MISI RAHASIA: Raih Nilai 100 di Ujian Akhir! 🎯</div>
+  <button class="btnStart" onclick="goView('library')">🚀 Mulai Belajar!</button>
+  <div class="landingBooks">
+    <div class="miniBook">🐉</div><div class="miniBook">✉️</div><div class="miniBook">🎨</div>
+    <div class="miniBook">📰</div><div class="miniBook">🦸</div>
+  </div>
+  <p style="color:rgba(255,255,255,.8);margin-top:25px;font-weight:600;font-size:.9rem">
+    5 Buku Materi • Kartu Pintar • Kuis Interaktif • Sertifikat Juara 🏆
+  </p>
+</div>
+
+<!-- ============ RAK PERPUSTAKAAN ============ -->
+<div class="view" id="library">
+  <h2 class="shelfTitle">🏛️ Selamat Datang di Perpustakaan!</h2>
+  <p class="shelfSub">Klik buku di rak untuk mulai belajar. Raih nilai 100 di setiap kuis untuk mendapat bintang! ⭐</p>
+  <div class="shelfRow">
+    <div class="book kb1" onclick="openBook(0)"><div class="starBadge" id="bk1">📖</div><div class="emoji">🐉</div><div class="judul">Buku 1<br>Cerita & Legenda</div></div>
+    <div class="book kb2" onclick="openBook(1)"><div class="starBadge" id="bk2">✉️</div><div class="emoji">💌</div><div class="judul">Buku 2<br>Surat & Blog</div></div>
+    <div class="book kb3" onclick="openBook(2)"><div class="starBadge" id="bk3">🎨</div><div class="emoji">🗣️</div><div class="judul">Buku 3<br>Majas & Fakta-Opini</div></div>
+  </div>
+  <div class="shelfRow">
+    <div class="book kb4" onclick="openBook(3)"><div class="starBadge" id="bk4">📊</div><div class="emoji">📰</div><div class="judul">Buku 4<br>Berita, Pidato & Ringkasan</div></div>
+    <div class="book kb5" onclick="openBook(4)"><div class="starBadge" id="bk5">🌟</div><div class="emoji">🦸</div><div class="judul">Buku 5<br>Kutipan Tokoh Hebat</div></div>
+    <div class="book" style="background:linear-gradient(160deg,#ffd700,#ff9f43);color:#4a3000" onclick="showCert()"><div class="starBadge">🏆</div><div class="emoji">🏆</div><div class="judul">Sertifikat Juara</div></div>
+  </div>
+</div>
+
+<!-- ============ HALAMAN BUKU ============ -->
+<div class="view" id="bookView">
+  <button class="btnBackHome" onclick="goView('library')">⬅️ Kembali ke Rak</button>
+  <div id="bookHero"></div>
+  <div class="methodTabs">
+    <button class="tabBtn active" onclick="showTab('baca',this)">📖 Baca Materi</button>
+    <button class="tabBtn" onclick="showTab('kartu',this)">🃏 Kartu Pintar</button>
+    <button class="tabBtn" onclick="showTab('kuis',this)">🎯 Kuis Seru</button>
+  </div>
+  <div class="tabContent" id="tab-baca"></div>
+  <div class="tabContent" id="tab-kartu" style="display:none">
+    <div class="flashArea">
+      <p style="color:#888;font-weight:700">👆 Klik kartu untuk melihat jawabannya!</p>
+      <div class="flashcard" id="flashcard" onclick="this.classList.toggle('flipped')">
+        <div class="flashInner">
+          <div class="flashFace flashFront" id="flashFront"></div>
+          <div class="flashFace flashBack" id="flashBack"></div>
+        </div>
+      </div>
+      <div id="flashCount"></div>
+      <div class="flashNav">
+        <button onclick="moveFlash(-1)">⬅️ Balik</button>
+        <button onclick="moveFlash(1)">Lanjut ➡️</button>
+      </div>
+    </div>
+  </div>
+  <div class="tabContent" id="tab-kuis" style="display:none">
+    <div class="quizWrap" id="quizWrap"></div>
+  </div>
+</div>
+
+<!-- ============ SERTIFIKAT ============ -->
+<div class="view" id="certView">
+  <button class="btnBackHome" onclick="goView('library')">⬅️ Kembali ke Rak</button>
+  <div id="certBox" style="max-width:620px;margin:0 auto"></div>
+</div>
+
+<footer>🌈 Perpustakaan Pintar — Belajar Seru, Ujian Pasti Seratus! 🌈</footer>
+
+<script>
+/* ==================== DATA ==================== */
+const books=[
+{
+ hero:"🐉", title:"Bagian 1: Cerita, Legenda & Catatan Perjalanan",
+ sub:"Unsur Intrinsik • Ekstrinsik • ADIKSIMBA", heroClass:"ch1",
+ materi:`<div class="materiGrid">
+  <div class="mCard c-red"><h3>🔍 Cara Menemukan Unsur Cerita</h3>
+   <ul><li>Baca/simak teks <b>berulang (2–3 kali)</b> sambil mencatat info penting</li>
+   <li>Identifikasi unsur <b>intrinsik</b> dan <b>ekstrinsik</b></li>
+   <li>Tandai info berpola <b>5W + 1H (ADIKSIMBA)</b></li></ul>
+   <div class="tipBox"><b>ADIKSIMBA:</b> Apa (peristiwa) • Di mana (tempat) • Kapan (waktu) • Siapa (tokoh) • Mengapa (penyebab) • Bagaimana (proses)</div></div>
+  <div class="mCard c-teal"><h3>📗 Unsur Intrinsik (dari DALAM)</h3>
+   <ul><li><b>Tema:</b> ide dasar cerita</li>
+   <li><b>Tokoh & Penokohan:</b> Protagonis (baik), Antagonis (buruk), Tritagonis (netral)</li>
+   <li><b>Alur:</b> rangkaian peristiwa utuh</li>
+   <li><b>Latar:</b> tempat, waktu, peristiwa</li>
+   <li><b>Gaya Bahasa:</b> membuat cerita hidup</li>
+   <li><b>Sudut Pandang:</b> orang pertama/ketiga</li>
+   <li><b>Amanat:</b> pesan moral (tersirat)</li></ul></div>
+  <div class="mCard c-purple"><h3>🌍 Unsur Ekstrinsik (dari LUAR)</h3>
+   <ul><li><b>Ideologi masyarakat:</b> politik, ekonomi, sosial</li>
+   <li><b>Latar belakang penulis:</b> riwayat hidup & pengalaman</li>
+   <li><b>Nilai masyarakat:</b> moral, agama, sosial, budaya</li></ul></div>
+  <div class="mCard c-pink"><h3>🐉 Legenda</h3>
+   <p>Cerita rakyat tentang <b>asal-usul suatu tempat</b> karena kehebatan tokohnya.</p>
+   <div class="infoBox"><b>3 Ciri:</b> ① Anonim (pengarang tak diketahui) ② Disebarkan lisan/turun-temurun ③ Mengandung ajaran moral</div></div>
+  <div class="mCard c-yellow"><h3>🧳 Catatan Perjalanan</h3>
+   <p>Tulisan berisi peristiwa yang dialami seseorang selama perjalanan.</p>
+   <div class="infoBox"><b>Fungsi:</b> mendokumentasikan peristiwa penting penulis (apa, siapa, mengapa, di mana, kapan)</div></div>
+ </div>`,
+ kartu:[
+  ["Rumus sakti menemukan unsur cerita?","5W + 1H (ADIKSIMBA): Apa, Di mana, Kapan, Siapa, Mengapa, Bagaimana"],
+  ["Apa itu Tema?","Ide dasar yang melatarbelakangi keseluruhan cerita"],
+  ["Tokoh baik vs jahat?","Protagonis (baik) vs Antagonis (buruk). Tritagonis = netral/penengah"],
+  ["Apa itu Alur (Plot)?","Rangkaian peristiwa yang membentuk cerita secara utuh"],
+  ["Apa itu Latar (Setting)?","Keterangan tempat, waktu, dan peristiwa (faktual/imajinatif)"],
+  ["Apa itu Amanat?","Pesan moral dari pengarang kepada pembaca (umumnya tersirat)"],
+  ["Intrinsik vs Ekstrinsik?","Intrinsik = dari DALAM cerita; Ekstrinsik = dari LUAR (ideologi, penulis, nilai masyarakat)"],
+  ["Apa itu Legenda?","Cerita rakyat tentang asal-usul suatu tempat karena kehebatan tokohnya"],
+  ["3 Ciri Legenda?","① Anonim ② Lisan/turun-temurun ③ Mengandung ajaran moral"],
+  ["Fungsi Catatan Perjalanan?","Mendokumentasikan peristiwa penting penulis (apa, siapa, mengapa, di mana, kapan)"],
+  ["Berapa kali membaca teks agar paham?","2–3 kali sambil mencatat informasi penting"],
+  ["Sudut pandang itu apa?","Posisi pengarang dalam cerita (orang pertama/ketiga)"]],
+ kuis:[
+  ["Rumus untuk menandai informasi penting dalam cerita adalah...","ABCD","5W + 1H (ADIKSIMBA)","POV","KTK"],1,
+  ["Tokoh yang berwatak BAIK disebut...","Antagonis","Tritagonis","Protagonis","Figuran"],2,
+  ["Tokoh penengah yang bersifat netral disebut...","Protagonis","Tritagonis","Antagonis","Narator"],1,
+  ["Ide dasar yang melatarbelakangi keseluruhan cerita disebut...","Alur","Amanat","Tema","Latar"],2,
+  ["Rangkaian peristiwa yang membentuk cerita secara utuh adalah...","Plot/Alur","Setting","Sudut pandang","Penokohan"],0,
+  ["Keterangan tempat, waktu, dan peristiwa dalam cerita disebut...","Tema","Latar (Setting)","Amanat","Gaya bahasa"],1,
+  ["Pesan moral dari pengarang kepada pembaca disebut...","Amanat","Alur","Tokoh","Tema"],0,
+  ["Unsur yang berasal dari LUAR cerita disebut unsur...","Intrinsik","Ekstrinsik","Imajinatif","Faktual"],1,
+  ["Riwayat hidup dan pengalaman penulis termasuk unsur...","Intrinsik","Ekstrinsik","Alur","Amanat"],1,
+  ["Berapa kali sebaiknya membaca teks untuk memahami cerita?","1 kali","2–3 kali","10 kali","Tidak perlu dibaca"],1,
+  ["Cerita rakyat tentang asal-usul terjadinya suatu tempat disebut...","Fabel","Legenda","Puisi","Blog"],1,
+  ["Pengarang legenda tidak diketahui. Istilahnya adalah...","Anonim","Analogi","Amanat","Altruisme"],0,
+  ["Legenda biasanya disebarkan secara...","Tulisan di koran","Lisan / turun-temurun","Internet","Radio saja"],1,
+  ["Tulisan berisi peristiwa yang dialami selama bepergian disebut...","Legenda","Catatan Perjalanan","Blog","Surat pribadi"],1,
+  ["Dalam ADIKSIMBA, huruf 'K' menanyakan tentang...","Karakter","Kapan (waktu)","Kisah","Kalimat"],1,
+  ["'Bagaimana' dalam 5W+1H menanyakan tentang...","Penyebab","Tokoh","Proses/jalannya cerita","Tempat"],2,
+  ["Gaya bahasa berfungsi untuk...","Memperpanjang cerita","Membuat cerita terasa hidup & menarik","Membingungkan pembaca","Menghitung halaman"],1,
+  ["Nilai moral, agama, sosial, dan budaya masyarakat termasuk unsur...","Intrinsik","Ekstrinsik","Alur","Setting"],1,
+  ["Posisi pengarang dalam cerita (orang pertama/ketiga) disebut...","Sudut Pandang","Penokohan","Tema","Amanat"],0,
+  ["Salah satu ciri legenda adalah mengandung...","Data statistik","Ajaran moral/nasihat baik","Kode rahasia","Iklan produk"],1]
+},
+{
+ hero:"💌", title:"Bagian 2: Persuratan & Media Digital",
+ sub:"Surat Resmi • Surat Pribadi • Surel • Blog", heroClass:"ch2",
+ materi:`<div class="materiGrid">
+  <div class="mCard c-teal"><h3>🏢 Surat Resmi (Dinas)</h3>
+   <p>Dikeluarkan oleh <b>instansi/lembaga</b> untuk instansi lain atau pribadi, isinya <b>urusan kedinasan</b>.</p>
+   <div class="infoBox"><b>11 Unsur:</b> ① Kop surat ② Tanggal ③ Nomor ④ Lampiran ⑤ Perihal ⑥ Tujuan surat ⑦ Salam pembuka ⑧ Isi surat ⑨ Penutup ⑩ Salam penutup ⑪ Identitas pengirim</div></div>
+  <div class="mCard c-pink"><h3>💌 Surat Pribadi</h3>
+   <p>Ditulis perorangan untuk keperluan/urusan pribadi.</p>
+   <div class="tipBox"><b>6 Unsur:</b> ① Tempat & tanggal penulisan ② Tujuan surat ③ Salam pembuka ④ Isi surat ⑤ Salam penutup ⑥ Identitas pengirim</div>
+   <div class="infoBox">❌ <b>TIDAK punya:</b> kop, nomor, lampiran, dan perihal!</div></div>
+  <div class="mCard c-purple"><h3>📧 Surel (E-mail)</h3>
+   <p>Surat yang dibuat & dikirim melalui <b>media digital</b> menggunakan <b>jaringan internet</b> pada ponsel atau komputer.</p></div>
+  <div class="mCard c-blue"><h3>💻 Blog</h3>
+   <ul><li><b>Blog</b> = singkatan dari <b>web log</b></li>
+   <li>Aplikasi di situs internet untuk memublikasikan <b>catatan harian</b></li>
+   <li>Blog pribadi memuat pengalaman dengan tema tertentu</li>
+   <li>Penulisnya disebut <b>bloger</b> atau <b>narablog</b></li></ul></div>
+ </div>`,
+ kartu:[
+  ["Apa itu Surat Resmi (Dinas)?","Surat dari instansi/lembaga untuk instansi lain atau pribadi, isinya urusan kedinasan"],
+  ["Berapa unsur surat resmi?","11 unsur: Kop, Tanggal, Nomor, Lampiran, Perihal, Tujuan, Salam pembuka, Isi, Penutup, Salam penutup, Identitas pengirim"],
+  ["Berapa unsur surat pribadi?","6 unsur: Tempat & tanggal, Tujuan, Salam pembuka, Isi, Salam penutup, Identitas pengirim"],
+  ["Yang TIDAK dimiliki surat pribadi?","Kop, nomor, lampiran, dan perihal"],
+  ["Apa itu Surel (E-mail)?","Surat yang dibuat & dikirim lewat media digital menggunakan jaringan internet"],
+  ["Blog singkatan dari apa?","Web log — aplikasi internet untuk memublikasikan catatan harian"],
+  ["Penulis blog disebut?","Bloger atau Narablog"],
+  ["Fungsi 'Perihal' dalam surat resmi?","Menjelaskan inti/tujuan surat secara singkat"],
+  ["Fungsi 'Kop surat'?","Kepala surat berisi identitas & logo instansi pengirim"],
+  ["Surel dikirim menggunakan jaringan apa?","Internet (pada ponsel atau komputer)"]],
+ kuis:[
+  ["Surat yang dikeluarkan instansi untuk urusan kedinasan disebut...","Surat pribadi","Surat resmi/dinas","Surel","Blog"],1,
+  ["Berapa jumlah unsur utama surat resmi?","6","8","10","11"],3,
+  ["Bagian paling atas surat resmi yang memuat identitas instansi disebut...","Isi surat","Kop/kepala surat","Lampiran","Salam penutup"],1,
+  ["Berapa jumlah unsur utama surat pribadi?","4","5","6","11"],2,
+  ["Surat pribadi TIDAK memiliki unsur berikut...","Salam pembuka","Isi surat","Kop, nomor, lampiran, perihal","Identitas pengirim"],2,
+  ["Surat yang dikirim melalui jaringan internet disebut...","Surat dinas","Surat kilat","Surel (e-mail)","Memo"],2,
+  ["'Blog' merupakan singkatan dari...","Web log","Big log","Book log","Bold log"],0,
+  ["Orang yang menulis blog disebut...","Narator","Bloger / narablog","Penyiar","Editor"],1,
+  ["Unsur surat resmi yang menjelaskan inti/tujuan surat secara singkat adalah...","Lampiran","Perihal","Kop","Salam pembuka"],1,
+  ["Surel dapat dikirim menggunakan perangkat...","Hanya komputer","Hanya ponsel","Ponsel atau komputer dengan internet","Mesin tik"],2,
+  ["Blog pribadi biasanya memuat...","Data keuangan negara","Catatan harian / pengalaman bertema tertentu","Peraturan pemerintah","Kamus bahasa"],1,
+  ["'Tempat & tanggal penulisan' adalah unsur dari...","Surat resmi saja","Surat pribadi","Keduanya tidak","Blog"],1,
+  ["Salam penutup pada surat berfungsi untuk...","Memulai surat","Mengakhiri surat dengan sopan","Menjelaskan isi","Memberi nomor"],1,
+  ["Nomor surat terdapat pada...","Surat pribadi","Surat resmi","Blog","Catatan harian"],1,
+  ["Lampiran dalam surat resmi artinya...","Berkas tambahan yang disertakan","Nama pengirim","Alamat tujuan","Salam pembuka"],0]
+},
+{
+ hero:"🎨", title:"Bagian 3: Majas, Fakta & Opini",
+ sub:"Metafora • Asosiasi • Personifikasi • Hiperbola", heroClass:"ch3",
+ materi:`<div class="materiGrid" style="grid-template-columns:1fr">
+  <div class="mCard c-purple"><h3>🎭 Apa itu Majas?</h3>
+   <p>Cara menyampaikan pikiran atau perasaan dengan <b>menyamakannya pada hal lain</b>.</p></div>
+  <div class="mCard c-pink"><h3>📋 4 Jenis Majas</h3>
+   <table class="cantik">
+    <tr><th>Majas</th><th>Ciri Khas</th><th>Contoh</th></tr>
+    <tr><td><b>Metafora</b><br><small>(Kiasan)</small></td><td>Membandingkan dua hal berbeda <b>secara langsung</b></td><td>Membeli <i>buah tangan</i> (oleh-oleh)</td></tr>
+    <tr><td><b>Asosiasi</b><br><small>(Perumpamaan)</small></td><td>Ditandai kata: <b>seperti, bagai, ibarat, umpama, bak, laksana</b></td><td>Pulau ini <i>diibaratkan</i> sebesar daun kelor</td></tr>
+    <tr><td><b>Personifikasi</b></td><td>Benda mati diberi sifat <b>manusia/makhluk hidup</b></td><td>Pohon nyiur <i>melambai</i> tertiup angin</td></tr>
+    <tr><td><b>Hiperbola</b></td><td><b>Melebih-lebihkan</b> kenyataan</td><td>Dikelilingi gedung <i>pencakar langit</i></td></tr>
+   </table></div>
+  <div class="mCard c-teal"><h3>⚖️ Fakta vs Opini</h3>
+   <table class="cantik">
+    <tr><th>Aspek</th><th>✅ Fakta</th><th>💭 Opini</th></tr>
+    <tr><td><b>Pengertian</b></td><td>Kebenaran yang sudah terbukti & benar-benar terjadi</td><td>Pendapat pribadi/kelompok yang belum terbukti</td></tr>
+    <tr><td><b>Sifat</b></td><td>Objektif, data akurat (angka, waktu, tanggal, tempat) dari narasumber tepercaya</td><td>Subjektif, berisi pendapat/saran, hal yang belum pasti di masa depan</td></tr>
+    <tr><td><b>Uji</b></td><td>Dapat menjawab 5W + 1H secara pasti</td><td>Tidak dapat dibuktikan kebenarannya secara nyata</td></tr>
+   </table>
+   <div class="tipBox">Cara cepat: <b>Fakta = pasti & terbukti</b>. <b>Opini = kata "menurutku, sepertinya, mungkin"</b>.</div></div>
+ </div>`,
+ kartu:[
+  ["Apa itu Majas?","Cara menyampaikan pikiran/perasaan dengan menyamakannya pada hal lain"],
+  ["Ciri Majas Metafora?","Membandingkan dua hal SECARA LANGSUNG. Contoh: 'buah tangan' = oleh-oleh"],
+  ["Kata penanda Majas Asosiasi?","seperti, bagai, ibarat, umpama, bak, laksana"],
+  ["Apa itu Personifikasi?","Benda mati diberi sifat manusia. Contoh: 'Pohon nyiur melambai'"],
+  ["Apa itu Hiperbola?","Ungkapan yang melebih-lebihkan kenyataan. Contoh: 'gedung pencakar langit'"],
+  ["Apa itu Fakta?","Kebenaran yang sudah terbukti & benar-benar terjadi (objektif, data akurat)"],
+  ["Apa itu Opini?","Pendapat pribadi/kelompok yang belum terbukti kebenarannya (subjektif)"],
+  ["Fakta dapat diuji dengan rumus apa?","5W + 1H secara pasti"],
+  ["Ciri data pada Fakta?","Angka kuantitatif, waktu, tanggal, tempat dari narasumber tepercaya"],
+  ["Kalimat tentang masa depan yang belum pasti termasuk?","Opini"]],
+ kuis:[
+  ["Cara menyampaikan pikiran/perasaan dengan menyamakannya pada hal lain disebut...","Majas","Fakta","Opini","Berita"],0,
+  ["Majas yang membandingkan dua hal secara LANGSUNG disebut...","Asosiasi","Metafora","Hiperbola","Personifikasi"],1,
+  ["'Membeli buah tangan' adalah contoh majas...","Metafora","Asosiasi","Personifikasi","Hiperbola"],0,
+  ["Majas yang ditandai kata 'seperti, bagai, ibarat, bak, laksana' adalah...","Metafora","Hiperbola","Asosiasi","Personifikasi"],2,
+  ["'Pulau ini diibaratkan sebesar daun kelor' termasuk majas...","Metafora","Asosiasi","Hiperbola","Personifikasi"],1,
+  ["Memberikan sifat manusia kepada benda mati disebut majas...","Personifikasi","Metafora","Asosiasi","Hiperbola"],0,
+  ["'Pohon nyiur melambai tertiup angin' adalah contoh majas...","Hiperbola","Metafora","Personifikasi","Asosiasi"],2,
+  ["Majas yang MELEBIH-LEBIHKAN kenyataan disebut...","Hiperbola","Personifikasi","Metafora","Asosiasi"],0,
+  ["'Dikelilingi gedung pencakar langit' adalah contoh majas...","Asosiasi","Hiperbola","Personifikasi","Metafora"],1,
+  ["Kebenaran yang sudah terbukti dan benar-benar terjadi disebut...","Opini","Fakta","Majas","Legenda"],1,
+  ["Pendapat pribadi yang belum terbukti kebenarannya disebut...","Fakta","Data","Opini","Berita"],2,
+  ["Fakta bersifat objektif, sedangkan opini bersifat...","Akurat","Subjektif","Pasti","Tepercaya"],1,
+  ["Pernyataan yang dapat menjawab rumus 5W+1H secara pasti adalah...","Opini","Fakta","Saran","Harapan"],1,
+  ["'Menurutku, besok akan hujan deras' termasuk...","Fakta","Opini","Data","Berita resmi"],1,
+  ["Data akurat pada fakta berupa...","Angka, waktu, tanggal, tempat","Perasaan pribadi","Tebakan","Impian"],0,
+  ["Kalimat yang membahas hal belum pasti di masa depan cenderung berupa...","Fakta","Opini","Bukti","Saksi"],1,
+  ["Fakta diperoleh dari narasumber yang...","Terpercaya","Sembarangan","Tidak dikenal","Berbeda pendapat"],0,
+  ["Kata 'umpama' dan 'bak' adalah penanda majas...","Metafora","Asosiasi","Hiperbola","Personifikasi"],1]
+},
+{
+ hero:"📰", title:"Bagian 4: Teks Informasi, Visual, Pidato & Ringkasan",
+ sub:"Grafik • Laporan • Berita • Poster • Pidato • Ringkasan", heroClass:"ch4",
+ materi:`<div class="materiGrid">
+  <div class="mCard c-blue"><h3>📊 Grafik & Infografik</h3>
+   <p><b>Grafik:</b> penyajian informasi dalam bentuk <b>gambar, bukan teks</b> (KBBI).</p>
+   <div class="infoBox"><b>4 Cara Membaca Grafik:</b><br>• Merangkum → kata <i>total</i><br>• Superlatif → kata <i>paling</i><br>• Membandingkan → <i>lebih banyak/sedikit</i><br>• Tren → meningkat/menurun dari waktu ke waktu</div>
+   <p style="margin-top:10px"><b>Infografik:</b> teks + gambar, grafik, ilustrasi, dan <b>tipografi</b> (jenis & ukuran huruf) agar data mudah dipahami & atraktif.</p></div>
+  <div class="mCard c-teal"><h3>🔬 Laporan Hasil Pengamatan</h3>
+   <div class="infoBox"><b>Wajib memuat:</b> tempat, waktu, objek, orang yang mengamati, hasil pengamatan</div>
+   <ul><li><b>Objektif:</b> berdasarkan objek yang diamati langsung</li>
+   <li><b>Faktual:</b> sesuai fakta yang terbukti</li>
+   <li><b>Sistematis:</b> disusun berurutan</li></ul>
+   <div class="tipBox"><b>Struktur:</b> Deskripsi Umum → Deskripsi Bagian → Kesimpulan</div></div>
+  <div class="mCard c-red"><h3>📰 Teks Berita</h3>
+   <p>Info kejadian yang sedang terjadi & hangat diperbincangkan, disebarkan lewat media elektronik & cetak.</p>
+   <ul><li><b>Kepala berita</b> = info penting</li><li><b>Ekor berita</b> = info kurang penting</li></ul>
+   <div class="infoBox"><b>Struktur:</b> Orientasi → Peristiwa → Sumber berita</div></div>
+  <div class="mCard c-purple"><h3>🧪 Teks Eksplanasi</h3>
+   <p>Menjelaskan <b>proses terjadinya peristiwa</b> (alam/sosial) secara ilmiah.</p>
+   <ul><li><b>Faktual</b> — berdasarkan fakta</li><li><b>Keilmuan</b> — fenomena ilmiah</li>
+   <li><b>Informatif</b> — tidak memengaruhi pembaca</li>
+   <li><b>Fokus hal umum</b> — tsunami, banjir, gempa, hujan</li></ul></div>
+  <div class="mCard c-yellow"><h3>🖼️ Poster</h3>
+   <p>Pengumuman gambar/tulisan di tempat umum untuk menyampaikan pesan.</p>
+   <ul><li><b>Jenis:</b> niaga, kegiatan, pendidikan, hiburan</li>
+   <li><b>Unsur:</b> kata/kalimat + gambar/ilustrasi</li>
+   <li><b>Bahasa:</b> singkat, padat, menarik, <b>persuasif</b></li></ul>
+   <div class="tipBox"><b>Langkah:</b> tentukan pesan → pilih kata menarik → susun kalimat jelas & singkat → gunakan huruf mudah dibaca + gambar menarik</div></div>
+  <div class="mCard c-pink"><h3>🎤 Teks Pidato & 📝 Ringkasan</h3>
+   <p><b>Pidato:</b> mengajak orang menyetujui gagasan & bertindak nyata.</p>
+   <div class="infoBox"><b>Struktur:</b> Salam Pembuka → Pendahuluan → Inti → Penutup → Salam Penutup</div>
+   <p style="margin-top:10px"><b>Ringkasan:</b> karangan singkat dalam bentuk pokok-pokok saja.</p>
+   <div class="tipBox"><b>6 Tahapan:</b> ① Baca info umum buku ② Baca tiap subbab ③ Tentukan hal penting ④ Tuliskan ringkasan ⑤ Susun ulang dengan bahasa sendiri ⑥ Periksa dengan KBBI</div></div>
+ </div>`,
+ kartu:[
+  ["Apa itu Grafik?","Penyajian informasi dalam bentuk gambar, bukan teks (menurut KBBI)"],
+  ["4 cara membaca grafik?","Merangkum (total), Superlatif (paling), Membandingkan, Membaca Tren"],
+  ["Apa itu Infografik?","Teks dipadukan gambar, grafik, ilustrasi & tipografi agar data mudah dipahami"],
+  ["Tipografi artinya?","Jenis serta ukuran huruf"],
+  ["Yang wajib ada di laporan pengamatan?","Tempat, waktu, objek, orang yang mengamati, hasil pengamatan"],
+  ["3 Ciri laporan pengamatan?","Objektif, Faktual, Sistematis"],
+  ["Struktur laporan pengamatan?","Deskripsi Umum → Deskripsi Bagian → Kesimpulan"],
+  ["Struktur teks berita?","Orientasi → Peristiwa → Sumber berita"],
+  ["Kepala berita vs ekor berita?","Kepala = info penting; Ekor = info kurang penting"],
+  ["Apa itu teks eksplanasi?","Tulisan yang menjelaskan proses terjadinya peristiwa (alam/sosial) secara ilmiah"],
+  ["4 Ciri teks eksplanasi?","Faktual, Keilmuan, Informatif, Fokus hal umum"],
+  ["Jenis-jenis poster?","Niaga, kegiatan, pendidikan, hiburan"],
+  ["Kaidah bahasa poster?","Singkat, padat, menarik, persuasif (mengajak)"],
+  ["Struktur teks pidato?","Salam Pembuka → Pendahuluan → Inti → Penutup → Salam Penutup"],
+  ["Tujuan teks pidato?","Mengajak orang menyetujui gagasan & mewujudkannya dalam aksi nyata"],
+  ["Apa itu Ringkasan?","Penyajian karangan singkat & jelas dalam bentuk pokok-pokok saja"],
+  ["6 Tahapan membuat ringkasan?","①Baca info umum ②Baca subbab ③Tentukan hal penting ④Tuliskan ⑤Susun bahasa sendiri ⑥Periksa dgn KBBI"],
+  ["Kamus acuan memeriksa ringkasan?","KBBI (Kamus Besar Bahasa Indonesia)"]],
+ kuis:[
+  ["Penyajian informasi dalam bentuk gambar, bukan teks (menurut KBBI) disebut...","Infografik","Grafik","Poster","Blog"],1,
+  ["Membaca grafik dengan kata 'total' disebut teknik...","Superlatif","Merangkum","Membandingkan","Tren"],1,
+  ["Menggunakan kata 'paling' untuk data tertinggi/terendah disebut...","Superlatif","Merangkum","Tren","Ringkasan"],0,
+  ["Melihat kecenderungan data naik/turun dari waktu ke waktu disebut membaca...","Tren","Total","Superlatif","Judul"],0,
+  ["Media informasi teks yang dipadukan gambar, grafik, ilustrasi, dan tipografi disebut...","Grafik","Infografik","Poster","Berita"],1,
+  ["Tipografi berkaitan dengan...","Jenis dan ukuran huruf","Warna gambar","Suara musik","Jumlah halaman"],0,
+  ["Laporan hasil pengamatan harus bersifat objektif, faktual, dan...","Sistematis","Imajinatif","Persuasif","Fiktif"],0,
+  ["Urutan struktur laporan pengamatan yang benar adalah...","Kesimpulan - Deskripsi bagian - Deskripsi umum","Deskripsi Umum - Deskripsi Bagian - Kesimpulan","Orientasi - Peristiwa - Sumber","Pendahuluan - Inti - Penutup"],1,
+  ["Bagian berita yang memuat informasi paling penting disebut...","Ekor berita","Kepala berita","Sumber berita","Judul berita"],1,
+  ["Struktur teks berita yang benar adalah...","Orientasi - Peristiwa - Sumber berita","Deskripsi umum - Bagian - Kesimpulan","Salam - Inti - Penutup","Tema - Alur - Amanat"],0,
+  ["Teks yang menjelaskan proses terjadinya peristiwa alam/sosial secara ilmiah adalah...","Teks berita","Teks eksplanasi","Teks pidato","Poster"],1,
+  ["Berikut yang BUKAN ciri teks eksplanasi adalah...","Faktual","Keilmuan","Mempengaruhi pembaca agar percaya","Fokus pada hal umum"],2,
+  ["Contoh fenomena yang dibahas teks eksplanasi adalah...","Tsunami, banjir, gempa, hujan","Resep masakan","Iklan sepatu","Dongeng binatang"],0,
+  ["Pengumuman bergambar di tempat umum untuk menyampaikan pesan disebut...","Blog","Poster","Surel","Grafik"],1,
+  ["Poster niaga, kegiatan, pendidikan, dan hiburan adalah jenis poster berdasarkan...","Isinya","Ukurannya","Warnanya","Bahasa"],0,
+  ["Kaidah kebahasaan poster adalah...","Panjang dan rumit","Singkat, padat, menarik, persuasif","Puitis dan bersajak","Baku dan kaku"],1,
+  ["Urutan struktur teks pidato yang benar adalah...","Inti - Salam - Penutup","Salam Pembuka - Pendahuluan - Inti - Penutup - Salam Penutup","Orientasi - Peristiwa - Sumber","Deskripsi umum - bagian - kesimpulan"],1,
+  ["Tujuan teks pidato adalah...","Menghibur saja","Mengajak orang menyetujui gagasan & bertindak nyata","Menjual barang","Menceritakan dongeng"],1,
+  ["Penyajian karangan singkat dalam bentuk pokok-pokok saja disebut...","Ringkasan","Poster","Berita","Eksplanasi"],0,
+  ["Acuan kamus yang digunakan saat memeriksa ringkasan adalah...","KBBI","Kamus Inggris","Ensiklopedia","Blog"],0]
+},
+{
+ hero:"🦸", title:"Bagian 5: Kutipan Tokoh Penting",
+ sub:"Ki Hajar Dewantara • Soekarno • R.A. Kartini", heroClass:"ch5",
+ materi:`<div style="max-width:640px;margin:0 auto">
+  <div class="kutipBox" style="background:linear-gradient(135deg,#f9ca24,#f0932b)">
+   <div class="tokoh">🌟 Ki Hajar Dewantara</div>
+   <div class="kutip">"Ing ngarsa sung tulada,<br>Ing madya mangun karsa,<br>Tut Wuri Handayani"</div>
+   <div class="arti">📌 Di depan memberi teladan • di tengah membangun semangat • di belakang memberi dorongan</div>
+  </div>
+  <div class="kutipBox" style="background:linear-gradient(135deg,#e74c3c,#c0392b)">
+   <div class="tokoh">🇮🇩 Soekarno</div>
+   <div class="kutip">"SERIBU orang tua bisa bermimpi,<br>SATU orang pemuda bisa mengubah dunia"</div>
+  </div>
+  <div class="kutipBox" style="background:linear-gradient(135deg,#fd79a8,#d63384)">
+   <div class="tokoh">🌷 Raden Ajeng Kartini</div>
+   <div class="kutip">"Habis Gelap, Terbitlah Terang"</div>
+  </div>
+  <div class="tipBox" style="background:#fff8e1;border:2px dashed #f9ca24;border-radius:16px;padding:16px;margin-top:10px;font-weight:700">
+   💡 Tips hafal cepat:<br>
+   Ki Hajar Dewantara → semboyan <b>pendidikan</b> (3 frase bahasa Jawa)<br>
+   Soekarno → tentang <b>pemuda</b><br>
+   Kartini → tentang <b>cahaya/harapan</b></div>
+ </div>`,
+ kartu:[
+  ["Siapa pencetus 'Ing ngarsa sung tulada...' ?","Ki Hajar Dewantara"],
+  ["Lanjutkan: 'Ing ngarsa sung tulada, ...'","Ing madya mangun karsa, Tut Wuri Handayani"],
+  ["Siapa yang berkata 'SERIBU orang tua bisa bermimpi...' ?","Soekarno"],
+  ["Lanjutkan: 'SERIBU orang tua bisa bermimpi, ...'","SATU orang pemuda bisa mengubah dunia"],
+  ["Siapa pengucap 'Habis Gelap, Terbitlah Terang'?","Raden Ajeng Kartini"],
+  ["'Tut Wuri Handayani' adalah penggalan kutipan siapa?","Ki Hajar Dewantara"],
+  ["Kutipan Soekarno berbicara tentang kekuatan siapa?","Pemuda"],
+  ["'Habis Gelap, Terbitlah Terang' bermakna?","Setelah kesulitan akan datang harapan"],
+  ["Semboyan Ki Hajar Dewantara terdiri dari berapa frase?","3 frase"],
+  ["Kutipan mana yang berbahasa Jawa?","Kutipan Ki Hajar Dewantara"]],
+ kuis:[
+  ["'Ing ngarsa sung tulada, Ing madya mangun karsa, Tut Wuri Handayani' adalah kutipan dari...","Soekarno","Ki Hajar Dewantara","R.A. Kartini","Mohammad Hatta"],1,
+  ["'Habis Gelap, Terbitlah Terang' adalah kutipan dari...","R.A. Kartini","Ki Hajar Dewantara","Soekarno","Cut Nyak Dien"],0,
+  ["'SERIBU orang tua bisa bermimpi, SATU orang pemuda bisa mengubah dunia' diucapkan oleh...","Ki Hajar Dewantara","Soekarno","Kartini","Pangeran Diponegoro"],1,
+  ["Lanjutan 'Ing ngarsa sung tulada' adalah...","Habis gelap terbitlah terang","Ing madya mangun karsa","Satu pemuda mengubah dunia","Merdeka!"],1,
+  ["Penggalan terakhir semboyan Ki Hajar Dewantara adalah...","Ing madya mangun karsa","Tut Wuri Handayani","Habis Gelap Terbitlah Terang","Merdeka!"],1,
+  ["Kutipan Soekarno menekankan kekuatan...","Orang tua","Pemuda","Anak-anak","Raja"],1,
+  ["Menurut Soekarno, berapa orang tua yang bisa bermimpi?","Satu","Seratus","Seribu","Sejuta"],2,
+  ["Menurut Soekarno, SATU orang ... bisa mengubah dunia.","Orang tua","Pemuda","Guru","Pahlawan"],1,
+  ["Kutipan 'Habis Gelap, Terbitlah Terang' mengandung makna tentang...","Kegelapan malam","Harapan setelah kesulitan","Cuaca buruk","Mimpi indah"],1,
+  ["Semboyan Ki Hajar Dewantara terdiri dari ... frase.","2","3","4","5"],1,
+  ["Kutipan yang berbahasa Jawa adalah milik...","Soekarno","Kartini","Ki Hajar Dewantara","Semuanya"],2,
+  ["'Ing madya mangun karsa' berarti...","Di depan memberi teladan","Di tengah membangun semangat/karsa","Di belakang memberi dorongan","Habis gelap terbitlah terang"],1,
+  ["'Tut Wuri Handayani' berarti...","Di depan memberi contoh","Di tengah membangun semangat","Di belakang memberi dorongan","Pemuda mengubah dunia"],2,
+  ["Tokoh perempuan dalam materi kutipan ini adalah...","Kartini","Ki Hajar Dewantara","Soekarno","Tidak ada"],0,
+  ["Berapa tokoh penting yang kutipannya dipelajari di Bagian 5?","2","3","4","5"],1]
+}];
+
+/* ==================== STATE ==================== */
+let curBook=0, qIdx=0, qScore=0, answered=false, flashIdx=0;
+const stars=[false,false,false,false,false];
+
+/* ==================== NAVIGASI ==================== */
+function goView(id){
+  ['landing','library','bookView','certView'].forEach(v=>document.getElementById(v).classList.remove('active'));
+  document.getElementById('landing').style.display='none';
+  document.getElementById('dashbar').style.display='flex';
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function openBook(i){
+  curBook=i; const b=books[i];
+  document.getElementById('bookHero').innerHTML=
+   `<div class="cardHero ${b.heroClass}"><div style="font-size:3.5rem">${b.hero}</div><h2>${b.title}</h2><p>${b.sub}</p></div>`;
+  document.getElementById('tab-baca').innerHTML=b.materi;
+  flashIdx=0; renderFlash();
+  qIdx=0; qScore=0; showQuizStart();
+  showTab('baca',document.querySelector('.tabBtn'));
+  goView('bookView');
+}
+function showTab(name,btn){
+  document.querySelectorAll('#bookView .tabContent').forEach(t=>t.style.display='none');
+  document.querySelectorAll('.tabBtn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).style.display='block';
+  btn.classList.add('active');
+}
+
+/* ==================== FLASHCARD ==================== */
+function renderFlash(){
+  const k=books[curBook].kartu;
+  document.getElementById('flashFront').innerHTML="❓ "+k[flashIdx][0];
+  document.getElementById('flashBack').innerHTML="✅ "+k[flashIdx][1];
+  document.getElementById('flashCount').textContent=`🃏 Kartu ${flashIdx+1} / ${k.length}`;
+  document.getElementById('flashcard').classList.remove('flipped');
+}
+function moveFlash(d){ const n=books[curBook].kartu.length; flashIdx=(flashIdx+d+n)%n; renderFlash(); }
+
+/* ==================== KUIS INTERAKTIF ==================== */
+function showQuizStart(){
+  const total=books[curBook].kuis.length;
+  document.getElementById('quizWrap').innerHTML=`
+   <div class="startQuizBox">
+    <div class="bigEmoji">🎯</div>
+    <h2 style="color:#9a6b00;font-family:Fredoka">Siap Tantangan?</h2>
+    <p style="font-weight:700;color:#777;margin-top:8px">Ada <b>${total} soal</b> menantimu!<br>Jawab semua dengan benar untuk meraih <b>nilai 100</b> dan mendapatkan ⭐ bintang!</p>
+    <button class="btnQuiz" onclick="startQuiz()">🚀 Mulai Kuis!</button>
+   </div>`;
+}
+function startQuiz(){ qIdx=0; qScore=0; renderQuestion(); }
+function renderQuestion(){
+  const quiz=books[curBook].kuis, total=quiz.length;
+  if(qIdx>=total){ showResult(); return; }
+  answered=false;
+  const q=quiz[qIdx];
+  const pct=Math.round(qIdx/total*100);
+  let opts="";
+  ["A","B","C","D"].forEach((L,oi)=>{
+    opts+=`<button class="optBtn" onclick="pick(${oi},this)"><span class="optLetter">${L}</span><span>${q[1+oi]}</span></button>`;
+  });
+  document.getElementById('quizWrap').innerHTML=`
+   <div class="quizTop"><span>📝 Soal ${qIdx+1}/${total}</span><span>⭐ Skor: ${qScore}</span></div>
+   <div class="qBar"><div class="qFill" style="width:${pct}%"></div></div>
+   <div class="qCard" id="qCard">
+    <span class="qNum">Soal ${qIdx+1}</span>
+    <div class="qText">🤔 ${q[0]}</div>
+    ${opts}
+    <div class="qFeedback" id="fb"></div>
+    <button class="btnLanjut" id="btnLanjut" onclick="qIdx++;renderQuestion()">${qIdx===total-1?'🏁 Lihat Hasil!':'Lanjut ➡️'}</button>
+   </div>`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function pick(i,btn){
+  if(answered) return; answered=true;
+  const q=books[curBook].kuis[qIdx];
+  const btns=document.querySelectorAll('.optBtn');
+  btns.forEach(b=>b.disabled=true);
+  btns[q[5]].classList.add('correct');
+  const cheers=["🎉 BENAR! Hebat!","✨ Tepat sekali!","🌟 Wow, kamu jenius!","🎊 Super! Lanjutkan!","💪 Betul! Kamu pasti bisa 100!"];
+  const oops=["😅 Belum tepat! Semangat!","🤗 Hampir! Perhatikan jawabannya ya!","💪 Salah sedikit, ayo fokus lagi!"];
+  if(i===q[5]){ qScore++; document.getElementById('fb').innerHTML=`<span style="color:#27ae60">${cheers[Math.floor(Math.random()*cheers.length)]}</span>`; miniConfetti(); }
+  else { btn.classList.add('wrong'); document.getElementById('fb').innerHTML=`<span style="color:#e74c3c">${oops[Math.floor(Math.random()*oops.length)]} Jawaban benar: ${["A","B","C","D"][q[5]]}</span>`; }
+  document.getElementById('btnLanjut').style.display='block';
+}
+function showResult(){
+  const total=books[curBook].kuis.length;
+  const nilai=Math.round(qScore/total*100);
+  let emoji,msg;
+  if(nilai===100){ emoji="🏆"; msg="SEMPURNA! Nilai 100! Kamu dapat BINTANG ⭐!"; stars[curBook]=true; updateStars(); confetti(); }
+  else if(nilai>=80){ emoji="😄"; msg="Keren banget! Sedikit lagi menuju 100. Coba lagi ya!"; }
+  else if(nilai>=60){ emoji="🙂"; msg="Lumayan! Baca lagi materinya, lalu ulangi kuisnya!"; }
+  else { emoji="💪"; msg="Jangan menyerah! Baca materi & main kartu pintar dulu, lalu coba lagi!"; }
+  document.getElementById('quizWrap').innerHTML=`
+   <div class="resultBox" style="background:#fff;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.12)">
+    <div class="resultEmoji">${emoji}</div>
+    <div class="resultScore">${nilai}</div>
+    <div class="resultMsg">${msg}<br><small style="color:#999">Benar ${qScore} dari ${total} soal</small></div>
+    <button class="btnQuiz" onclick="startQuiz()">🔄 Coba Lagi</button>
+    <button class="btnQuiz" style="background:linear-gradient(135deg,#6c5ce7,#a29bfe);box-shadow:0 5px 0 #4834b0" onclick="goView('library')">🏛️ Ke Rak Buku</button>
+   </div>`;
+  if(nilai===100 && stars.every(s=>s)) setTimeout(showCert,1600);
+}
+function updateStars(){
+  stars.forEach((s,i)=>{
+    if(s){ document.getElementById('ds'+(i+1)).textContent='⭐'; document.getElementById('bk'+(i+1)).textContent='⭐'; }
+  });
+}
+
+/* ==================== EFEK ==================== */
+function confetti(){
+  const em=["🎉","⭐","🎊","✨","🏆","💯","🌟","🎈"];
+  for(let i=0;i<50;i++){
+    const c=document.createElement('div'); c.className='confetti';
+    c.textContent=em[Math.floor(Math.random()*em.length)];
+    c.style.left=Math.random()*100+'vw';
+    c.style.animationDuration=(2+Math.random()*2)+'s';
+    c.style.animationDelay=(Math.random()*1.5)+'s';
+    document.body.appendChild(c); setTimeout(()=>c.remove(),5500);
+  }
+}
+function miniConfetti(){
+  const em=["⭐","✨","🎉"];
+  for(let i=0;i<8;i++){
+    const c=document.createElement('div'); c.className='confetti';
+    c.textContent=em[Math.floor(Math.random()*em.length)];
+    c.style.left=(30+Math.random()*40)+'vw';
+    c.style.animationDuration=(1.5+Math.random())+'s';
+    document.body.appendChild(c); setTimeout(()=>c.remove(),3000);
+  }
+}
+
+/* ==================== SERTIFIKAT ==================== */
+function showCert(){
+  const n=stars.filter(s=>s).length;
+  document.getElementById('certBox').innerHTML = n===5 ?
+   `<div style="background:linear-gradient(135deg,#fff9e6,#fffdf5);border:8px double #ffd700;border-radius:24px;padding:40px;text-align:center;box-shadow:0 15px 40px rgba(0,0,0,.2)">
+     <h2 style="color:#c0392b;font-size:2rem">🏆 SERTIFIKAT JUARA 🏆</h2>
+     <div style="font-size:1.8rem;color:#5b3a9e;font-weight:800;margin:20px 0;font-family:Fredoka">⭐ PEMBURU NILAI 100 ⭐</div>
+     <p style="font-size:1.1rem;color:#555;line-height:1.8;font-weight:600">Selamat! Kamu telah menguasai SEMUA materi<br>dan mengumpulkan 5 bintang sempurna!</p>
+     <p style="font-size:2.5rem;margin:18px 0">💯🎉🌟</p>
+     <p style="color:#e67e22;font-weight:800;font-size:1.1rem">"Ujian akhir? Gampang! Nilai 100 pasti dapat!"</p>
+    </div>` :
+   `<div style="background:#fff;border-radius:24px;padding:40px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.1)">
+     <h2 style="color:#5b3a9e">🔒 Sertifikat Terkunci!</h2>
+     <div style="font-size:1.5rem;color:#888;font-weight:800;margin:15px 0">⭐ ${n}/5 Bintang</div>
+     <p style="color:#777;font-weight:600;line-height:1.7">Raih nilai 100 di semua kuis<br>untuk membuka sertifikat ini!</p>
+     <button class="btnQuiz" style="margin-top:20px" onclick="goView('library')">📚 Ayo Belajar Lagi!</button>
+    </div>`;
+  goView('certView');
+  if(n===5) confetti();
+}
+</script>
+</body>
+</html>
